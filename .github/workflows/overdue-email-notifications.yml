@@ -1,0 +1,42 @@
+name: EDUMAK overdue email notifications
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edumak-overdue-email-notifications
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check whether notifications are configured
+        id: config
+        env:
+          EDUMAK_CRON_SECRET: ${{ secrets.EDUMAK_CRON_SECRET }}
+        run: |
+          if [ -z "$EDUMAK_CRON_SECRET" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Email notifications are not configured yet; skipping safely."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run overdue notification worker
+        if: steps.config.outputs.ready == 'true'
+        env:
+          EDUMAK_CRON_SECRET: ${{ secrets.EDUMAK_CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "x-edumak-cron-secret: $EDUMAK_CRON_SECRET" \
+            --header "content-type: application/json" \
+            --data '{}' \
+            "https://szngyfpvmyqwsjsphwwx.supabase.co/functions/v1/send-overdue-notifications"

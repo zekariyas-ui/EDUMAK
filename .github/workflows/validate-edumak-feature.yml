@@ -5,10 +5,13 @@ on:
     branches:
       - feature/admin-roles-pwa
       - feature/dedicated-lending-desk
+      - feature/overdue-email-notifications
     paths:
       - 'EDUMAK_Cloud_App/**'
       - '.github/workflows/validate-edumak-feature.yml'
       - 'tests/js/**'
+      - 'supabase/functions/**'
+      - '.github/workflows/overdue-email-notifications.yml'
   workflow_dispatch:
 
 permissions:
@@ -34,6 +37,12 @@ jobs:
         run: |
           node --check EDUMAK_Cloud_App/app.js
           node --check EDUMAK_Cloud_App/service-worker.js
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check overdue email Edge Function syntax
+        run: deno check --no-lock supabase/functions/send-overdue-notifications/index.ts
       - name: Validate PWA manifest and HTML IDs
         run: |
           python3 - <<'PY'
