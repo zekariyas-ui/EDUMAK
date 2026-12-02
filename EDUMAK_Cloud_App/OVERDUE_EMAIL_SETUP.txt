@@ -1,0 +1,41 @@
+EDUMAK OVERDUE EMAIL NOTIFICATIONS
+===================================
+
+WHAT IT DOES
+- Checks active loans every 15 minutes.
+- Sends one overdue notice to the email on that student's EDUMAK profile.
+- Does not send repeated hourly reminders.
+- Does not send if the loan has already been returned.
+- Retries temporary delivery failures up to five attempts.
+- Keeps notification records and student email addresses in a private database schema.
+- Uses East Africa Time in the message.
+- Does not introduce overdue fees.
+
+FILES
+- migrations/009_overdue_email_notifications.sql
+- ../supabase/functions/send-overdue-notifications/index.ts
+- ../.github/workflows/overdue-email-notifications.yml
+
+SETUP REQUIRED BEFORE EMAILS CAN BE SENT
+1. Apply migration 009 to the EDUMAK Supabase project.
+2. Deploy the Edge Function "send-overdue-notifications" with JWT verification disabled.
+   The function authenticates scheduled calls using its own EDUMAK_CRON_SECRET header.
+3. Create/verify a sender domain with Resend.
+4. Set these Supabase Edge Function secrets:
+   - EDUMAK_CRON_SECRET
+   - RESEND_API_KEY
+   - EDUMAK_EMAIL_FROM (for example: EDUMAK Library <library@your-verified-domain>)
+   SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by the Supabase Edge
+   Function environment; never copy the service-role key into the website.
+5. Add the same EDUMAK_CRON_SECRET value as a GitHub Actions repository secret:
+   Repository Settings > Secrets and variables > Actions > New repository secret.
+6. Run the workflow once with "Run workflow" to test it. The scheduled workflow
+   then checks every 15 minutes.
+
+IMPORTANT
+- Keep EDUMAK_CRON_SECRET and RESEND_API_KEY private. Do not send them in chat,
+  commit them to GitHub, or put them in config.js.
+- Until all secrets and the sender are configured, the worker fails closed and
+  sends no messages.
+- The migration and function must be reviewed and deployed before the scheduled
+  workflow is enabled.
