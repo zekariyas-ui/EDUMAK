@@ -1,0 +1,38 @@
+name: EDUMAK overdue email notifications
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edumak-overdue-email-notifications
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check required secret
+        env:
+          EDUMAK_CRON_SECRET: ${{ secrets.EDUMAK_CRON_SECRET }}
+        run: |
+          if [ -z "$EDUMAK_CRON_SECRET" ]; then
+            echo "::error::Add the EDUMAK_CRON_SECRET repository secret before enabling overdue email checks."
+            exit 1
+          fi
+
+      - name: Run overdue notification worker
+        env:
+          EDUMAK_CRON_SECRET: ${{ secrets.EDUMAK_CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "x-edumak-cron-secret: $EDUMAK_CRON_SECRET" \
+            --header "content-type: application/json" \
+            --data '{}' \
+            "https://szngyfpvmyqwsjsphwwx.supabase.co/functions/v1/send-overdue-notifications"
