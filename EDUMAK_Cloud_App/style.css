@@ -31,3 +31,6 @@
 .mode-switch label{display:flex;align-items:center;gap:6px;font-weight:650;color:#43516b}
 .mode-switch input{width:auto}
 @media(max-width:650px){.loan-actions{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
+
+/* Prominent creator credit on the About page. */
+.about-credit{margin:30px 0 8px;text-align:center;font-size:clamp(25px,4vw,38px);line-height:1.2;color:var(--navy);font-weight:850}
