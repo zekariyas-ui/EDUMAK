@@ -37,9 +37,12 @@ jobs:
         run: |
           node --check EDUMAK_Cloud_App/app.js
           node --check EDUMAK_Cloud_App/service-worker.js
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
       - name: Check overdue email Edge Function syntax
-        run: |
-          npx --yes deno-bin check --no-lock supabase/functions/send-overdue-notifications/index.ts
+        run: deno check --no-lock supabase/functions/send-overdue-notifications/index.ts
       - name: Validate PWA manifest and HTML IDs
         run: |
           python3 - <<'PY'
